@@ -1,0 +1,29 @@
+# Example dataset for testing the Autonomous Data Storytelling System
+# Save this as: data/sample_sales.csv
+
+Product,Region,Sales,Quantity,Price,Date,Category,Customer_Satisfaction
+Laptop,North,15000,50,300,2024-01-15,Electronics,4.5
+Desk,South,8000,100,80,2024-01-16,Furniture,4.2
+Chair,East,4500,150,30,2024-01-17,Furniture,4.0
+Monitor,West,9000,75,120,2024-01-18,Electronics,4.7
+Keyboard,North,2250,150,15,2024-01-19,Electronics,4.3
+Laptop,South,18000,60,300,2024-01-20,Electronics,4.6
+Desk,East,7200,90,80,2024-01-21,Furniture,4.1
+Chair,West,5400,180,30,2024-01-22,Furniture,4.3
+Monitor,North,10800,90,120,2024-01-23,Electronics,4.8
+Keyboard,South,1800,120,15,2024-01-24,Electronics,4.2
+Laptop,East,21000,70,300,2024-01-25,Electronics,4.7
+Desk,West,8800,110,80,2024-01-26,Furniture,4.4
+Chair,North,6000,200,30,2024-01-27,Furniture,4.5
+Monitor,South,8400,70,120,2024-01-28,Electronics,4.6
+Keyboard,East,2100,140,15,2024-01-29,Electronics,4.4
+Laptop,West,19500,65,300,2024-01-30,Electronics,4.8
+Desk,North,7600,95,80,2024-01-31,Furniture,4.3
+Chair,South,4800,160,30,2024-02-01,Furniture,4.2
+Monitor,East,10200,85,120,2024-02-02,Electronics,4.7
+Keyboard,West,1950,130,15,2024-02-03,Electronics,4.5
+Laptop,North,16500,55,300,2024-02-04,Electronics,4.4
+Desk,South,8400,105,80,2024-02-05,Furniture,4.6
+Chair,East,5100,170,30,2024-02-06,Furniture,4.1
+Monitor,West,9600,80,120,2024-02-07,Electronics,4.9
+Keyboard,North,2400,160,15,2024-02-08,Electronics,4.3
