@@ -36,10 +36,16 @@ ENV/
 *~
 .DS_Store
 
+# Environment / secrets
+.env
+
 # Project specific
-logs/*.log
+logs/
+streamlit_output/
+temp_uploads/
 reports/*.md
-reports/charts/*.png
+reports/*.pdf
+reports/charts/
 !reports/.gitkeep
 !reports/charts/.gitkeep
 

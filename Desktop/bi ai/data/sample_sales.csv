@@ -1,6 +1,3 @@
-# Example dataset for testing the Autonomous Data Storytelling System
-# Save this as: data/sample_sales.csv
-
 Product,Region,Sales,Quantity,Price,Date,Category,Customer_Satisfaction
 Laptop,North,15000,50,300,2024-01-15,Electronics,4.5
 Desk,South,8000,100,80,2024-01-16,Furniture,4.2

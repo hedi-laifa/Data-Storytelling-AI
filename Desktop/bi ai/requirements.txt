@@ -1,27 +1,44 @@
-# Dependencies for Autonomous Data Storytelling System
+# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+#  AI Data Storytelling Platform — Python Dependencies
+#  LLM backend: Grok (xAI) via LangChain + langchain-openai
+# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-# Core data analysis
+# ── Core data analysis ───────────────────────────────────
 pandas>=2.0.0
 numpy>=1.24.0
 scipy>=1.10.0
 scikit-learn>=1.3.0
 
-# Visualization
+# ── Visualization ────────────────────────────────────────
 matplotlib>=3.7.0
 seaborn>=0.12.0
 plotly>=5.14.0
 
-# Web interface
-streamlit>=1.28.0
+# ── Web interface ────────────────────────────────────────
+streamlit>=1.35.0
+fastapi>=0.104.0
+uvicorn>=0.24.0
+python-multipart>=0.0.6
 
-# AI/NLP
-openai>=1.0.0
-python-dotenv>=1.0.0
+# ── AI / LangChain framework ─────────────────────────────
+#    langchain-openai is used with base_url=https://api.x.ai/v1
+#    to connect to Grok (xAI) instead of OpenAI.
+openai>=1.30.0                    # HTTP client required by langchain-openai
+python-dotenv>=1.0.0              # reads XAI_API_KEY from .env
+langchain>=0.2.0                  # core LangChain
+langchain-openai>=0.1.0           # ChatOpenAI with custom base_url
+langchain-community>=0.2.0        # community integrations
+langchain-experimental>=0.0.60    # create_pandas_dataframe_agent
 
-# PDF generation
-fpdf2>=2.7.0
+# ── PDF report generation ────────────────────────────────
 reportlab>=4.0.0
 
-# Data format support
-openpyxl>=3.1.0          # Excel files
-pyarrow>=12.0.0          # Parquet files
+# ── Data format support ───────────────────────────────────
+openpyxl>=3.1.0          # Excel .xlsx read/write
+pyarrow>=12.0.0          # Parquet support (optional)
+
+# ── LangChain / pydantic helpers ─────────────────────────
+pydantic>=2.0.0
+tiktoken>=0.7.0          # token counting for OpenAI-compatible APIs
+tabulate>=0.9.0          # DataFrame display in pandas agent
+

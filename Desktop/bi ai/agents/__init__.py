@@ -1,7 +1,9 @@
 """
-Base agent classes and interfaces for the multi-agent system.
+Base agent classes and interfaces for the AI Data Storytelling system.
 
-Defines the abstract base class that all agents must implement.
+The active agents are:
+  - DataFrameAgent  — LangChain pandas agent for dataset Q&A
+  - NarrativeAgent  — LangChain agent for report generation
 """
 
 from abc import ABC, abstractmethod
@@ -83,16 +85,12 @@ class AgentException(Exception):
         super().__init__(f"[{agent_name}] {message}")
 
 
-# Export all agent classes for easy imports
 __all__ = [
     'BaseAgent',
     'AgentException',
     'TInput',
     'TOutput',
-    'DataUnderstandingAgent',
-    'InsightAgent',
-    'VisualizationAgent',
+    'DataFrameAgent',
     'NarrativeAgent',
-    'OrchestratorAgent'
 ]
 
