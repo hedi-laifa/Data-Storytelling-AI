@@ -18,9 +18,9 @@ import plotly.graph_objects as go
 
 class ChartGeneratorInput(BaseModel):
     """Input schema for ChartGeneratorTool."""
-    chart_type: str = Field(description="Type of chart: bar, line, histogram, scatter")
+    chart_type: str = Field(description="Type of chart: bar, line, histogram, scatter, heatmap, pie")
     title: str = Field(description="Title for the chart")
-    x_variable: str = Field(description="Variable for x-axis")
+    x_variable: Optional[str] = Field(default=None, description="Variable for x-axis (not required for heatmap)")
     y_variable: Optional[str] = Field(default=None, description="Variable for y-axis (if applicable)")
     output_dir: str = Field(default="charts", description="Directory to save the chart")
 
@@ -31,7 +31,7 @@ class ChartGeneratorTool(BaseTool):
     name: str = "chart_generator"
     description: str = (
         "Generates a chart/visualization based on the specified chart type and variables. "
-        "Supports bar charts, line charts, histograms, and scatter plots."
+        "Supports bar charts, line charts, histograms, scatter plots, pie charts, and correlation heatmaps."
     )
     args_schema: type[BaseModel] = ChartGeneratorInput
     
@@ -42,7 +42,7 @@ class ChartGeneratorTool(BaseTool):
         self,
         chart_type: str,
         title: str,
-        x_variable: str,
+        x_variable: Optional[str] = None,
         y_variable: Optional[str] = None,
         output_dir: str = "charts"
     ) -> Dict[str, Any]:
@@ -64,11 +64,17 @@ class ChartGeneratorTool(BaseTool):
                 return {"error": "No dataset loaded. Please load a dataset first."}
             
             df = self.dataframe
-            
-            # Validate variables
+            chart_type_lower = chart_type.lower()
+
+            # Heatmap doesn't need x/y variables — handle separately
+            if chart_type_lower == "heatmap":
+                return self._run_heatmap(df, title, output_dir)
+
+            # Validate variables for all other chart types
+            if not x_variable:
+                return {"error": "x_variable is required for this chart type"}
             if x_variable not in df.columns:
                 return {"error": f"Variable '{x_variable}' not found in dataset"}
-            
             if y_variable and y_variable not in df.columns:
                 return {"error": f"Variable '{y_variable}' not found in dataset"}
             
@@ -80,11 +86,11 @@ class ChartGeneratorTool(BaseTool):
             timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
             
             # Create the chart based on type
-            chart_type = chart_type.lower()
-            
+            chart_type = chart_type_lower
+
             # Use Plotly for interactive charts
             fig = None
-            
+
             if chart_type == "bar":
                 if y_variable:
                     # Aggregated bar chart
@@ -110,9 +116,19 @@ class ChartGeneratorTool(BaseTool):
                     fig = px.scatter(df, x=x_variable, y=y_variable, title=title)
                 else:
                     return {"error": "Scatter plot requires both x and y variables"}
-            
+
+            elif chart_type == "pie":
+                if y_variable:
+                    # Aggregate numeric y by categorical x
+                    agg_data = df.groupby(x_variable)[y_variable].sum().reset_index()
+                    fig = px.pie(agg_data, names=x_variable, values=y_variable, title=title)
+                else:
+                    value_counts = df[x_variable].value_counts().reset_index()
+                    value_counts.columns = [x_variable, "count"]
+                    fig = px.pie(value_counts, names=x_variable, values="count", title=title)
+
             else:
-                return {"error": f"Unsupported chart type: {chart_type}"}
+                return {"error": f"Unsupported chart type: {chart_type}. Supported: bar, line, histogram, scatter, pie, heatmap"}
             
             # Save the chart
             safe_title = "".join(c if c.isalnum() else "_" for c in title.lower())
@@ -173,11 +189,62 @@ class ChartGeneratorTool(BaseTool):
         except Exception:
             return {}
     
+    def _run_heatmap(
+        self,
+        df: pd.DataFrame,
+        title: str,
+        output_dir: str,
+    ) -> Dict[str, Any]:
+        """Generate a correlation heatmap for all numeric columns."""
+        numeric_df = df.select_dtypes(include="number")
+        if numeric_df.shape[1] < 2:
+            return {"error": "Heatmap requires at least 2 numeric columns"}
+
+        corr = numeric_df.corr()
+        fig = px.imshow(
+            corr,
+            text_auto=".2f",
+            title=title,
+            color_continuous_scale="RdBu_r",
+            zmin=-1,
+            zmax=1,
+            aspect="auto",
+        )
+        fig.update_layout(coloraxis_colorbar=dict(title="Correlation"))
+
+        output_path = Path(output_dir)
+        output_path.mkdir(parents=True, exist_ok=True)
+        timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+        filename = f"correlation_heatmap_{timestamp}.html"
+        filepath = output_path / filename
+        fig.write_html(str(filepath))
+
+        # Compute top correlated pairs
+        import numpy as np
+        pairs = corr.where(~np.eye(len(corr), dtype=bool))
+        top_pair = pairs.abs().stack().idxmax()
+        top_val = float(corr.loc[top_pair])
+
+        return {
+            "success": True,
+            "chart_type": "heatmap",
+            "title": title,
+            "x_variable": "numeric_columns",
+            "y_variable": None,
+            "file_path": str(filepath),
+            "filename": filename,
+            "statistics": {
+                "num_variables": int(numeric_df.shape[1]),
+                "strongest_pair": f"{top_pair[0]} vs {top_pair[1]}",
+                "strongest_correlation": round(top_val, 3),
+            },
+        }
+
     async def _arun(
         self,
         chart_type: str,
         title: str,
-        x_variable: str,
+        x_variable: Optional[str] = None,
         y_variable: Optional[str] = None,
         output_dir: str = "charts"
     ) -> Dict[str, Any]:

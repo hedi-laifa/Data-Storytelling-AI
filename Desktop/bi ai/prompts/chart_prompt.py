@@ -8,7 +8,7 @@ IMPORTANT: Only 3-5 charts should be selected.
 from langchain_core.prompts import PromptTemplate
 
 
-CHART_SELECTION_PROMPT_TEMPLATE = """You are an expert data visualization specialist. Based on the insights and data analysis, select the BEST 3-5 charts to visualize the key findings.
+CHART_SELECTION_PROMPT_TEMPLATE = """You are a senior data analyst and visualization expert. Select the most valuable charts to help users understand the key insights in this dataset.
 
 Data Analysis:
 {analysis_result}
@@ -19,46 +19,46 @@ Key Insights:
 Available Columns:
 {columns}
 
-IMPORTANT RULES:
-- Select ONLY 3-5 charts (maximum 5)
-- Choose simple chart types: bar chart, line chart, histogram, scatter plot
-- Each chart should illustrate a different insight
-- Avoid redundant or similar charts
-- Prioritize clarity and simplicity
-- Consider the story you want to tell
+CHART SELECTION RULES:
+- Generate a MAXIMUM of 8 charts. Generate FEWER if fewer meaningful charts exist — do NOT force irrelevant visualizations.
+- Each chart must reveal a genuinely important insight: trends over time, category comparisons, value distributions, or variable correlations.
+- Choose chart type based on data:
+    * time/date variable → line
+    * categorical vs numeric → bar
+    * category proportions (≤8 categories) → pie
+    * single numeric column distribution → histogram
+    * two numeric variables → scatter
+    * multiple numeric columns → heatmap (chart_type: "heatmap", no x/y variable needed)
+- AVOID redundant charts. Do NOT show the same relationship twice.
+- SKIP ID columns, constant columns, metadata fields, and irrelevant technical columns.
+- Include a clear explanation (2–3 sentences) for each chart describing what it shows and the key insight.
 
-For each chart, specify:
-1. Chart Type (bar/line/histogram/scatter)
-2. Chart Title
-3. X-axis variable
-4. Y-axis variable (if applicable)
-5. The insight it visualizes
-6. Why this chart is important
-
-Provide your response as a JSON array of chart specifications:
+Return ONLY a JSON array:
 [
   {{
     "chart_type": "bar",
     "title": "Sales by Region",
     "x_variable": "region",
     "y_variable": "sales",
-    "insight": "Regional sales distribution shows...",
-    "importance": "Identifies top-performing regions"
+    "insight": "The North region leads total sales, indicating strongest market demand there."
+  }},
+  {{
+    "chart_type": "heatmap",
+    "title": "Correlation Heatmap",
+    "x_variable": null,
+    "y_variable": null,
+    "insight": "Shows which numeric variables are strongly correlated with each other."
   }},
   ...
 ]
 
-Remember: MAXIMUM 5 CHARTS ONLY. Be selective and choose the most impactful visualizations.
+MAXIMUM 8 CHARTS. Quality over quantity.
 """
 
 
 def create_chart_selection_prompt() -> PromptTemplate:
     """Create and return the chart selection prompt template."""
     return PromptTemplate(
-        input_variables=[
-            "analysis_result",
-            "insights",
-            "columns"
-        ],
+        input_variables=["analysis_result", "insights", "columns"],
         template=CHART_SELECTION_PROMPT_TEMPLATE
     )

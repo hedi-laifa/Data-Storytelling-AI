@@ -89,7 +89,7 @@ class Config:
 
     # ── Strict chart limits ───────────────────────────────────────────────
     # Maximum charts generated for an entire dataset analysis run
-    MAX_CHARTS_PER_DATASET: int = 5
+    MAX_CHARTS_PER_DATASET: int = 8
     # Maximum charts a single AI chat question may produce
     MAX_CHARTS_PER_QUESTION: int = 1
 

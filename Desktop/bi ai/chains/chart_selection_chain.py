@@ -69,9 +69,9 @@ class ChartSelectionChain:
             # Parse the JSON response
             charts = self._parse_chart_specifications(result)
             
-            # Enforce maximum 5 charts
-            if len(charts) > 5:
-                charts = charts[:5]
+            # Enforce maximum 8 charts
+            if len(charts) > 8:
+                charts = charts[:8]
             
             return {
                 "success": True,

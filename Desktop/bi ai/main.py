@@ -166,6 +166,17 @@ def _run_pipeline(df: pd.DataFrame, dataset_name: str, session_id: str) -> None:
             )
             if res.get("success"):
                 generated.append(res)
+
+    # Always add a correlation heatmap if dataset has numeric columns
+    if df.select_dtypes(include="number").shape[1] >= 2:
+        heatmap_res = chart_tool._run(
+            chart_type="heatmap",
+            title="Correlation Heatmap",
+            output_dir=charts_dir,
+        )
+        if heatmap_res.get("success"):
+            generated.append(heatmap_res)
+
     st.session_state["charts"] = generated
 
     # Step 4 — chart explanations
@@ -248,6 +259,7 @@ def _tab_charts() -> None:
     st.subheader(f"Charts — {len(charts)} generated  (max {Config.MAX_CHARTS_PER_DATASET})")
     for i, chart in enumerate(charts):
         title = chart.get("title", f"Chart {i + 1}")
+        chart_type = chart.get("chart_type", "").capitalize()
         st.markdown(f"#### {title}")
         displayed = False
         for candidate in [chart.get("html_path",""), chart.get("file_path","")]:
@@ -265,8 +277,7 @@ def _tab_charts() -> None:
         if not displayed:
             st.warning(f"Chart file not found: **{title}**")
         if i < len(explanations) and explanations[i].get("explanation"):
-            with st.expander("📝 Explanation", expanded=False):
-                st.write(explanations[i]["explanation"])
+            st.info(explanations[i]["explanation"])
         st.divider()
 
 
